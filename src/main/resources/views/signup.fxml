@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/11.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.tutorat.controllers.SignupController">
+
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <Label text="Créer un Compte">
+        <font>
+            <Font name="System Bold" size="24.0" />
+        </font>
+    </Label>
+
+    <VBox alignment="CENTER_LEFT" spacing="8.0" prefWidth="300">
+        <!-- Champs obligatoires -->
+        <Label text="Nom *" />
+        <TextField fx:id="nomField" promptText="Votre nom" />
+
+        <Label text="Prénom *" />
+        <TextField fx:id="prenomField" promptText="Votre prénom" />
+
+        <Label text="Email *" />
+        <TextField fx:id="emailField" promptText="Votre email" />
+
+        <Label text="Téléphone" />
+        <TextField fx:id="telephoneField" promptText="Votre téléphone (optionnel)" />
+
+        <Label text="Mot de passe *" />
+        <PasswordField fx:id="passwordField" promptText="Votre mot de passe (min. 6 caractères)" />
+
+        <Label text="Confirmer le mot de passe *" />
+        <PasswordField fx:id="confirmPasswordField" promptText="Confirmez votre mot de passe" />
+
+        <Label text="Rôle *" />
+        <ComboBox fx:id="roleComboBox" prefWidth="300" />
+    </VBox>
+
+    <Label text="* Champs obligatoires" style="-fx-font-size: 10px; -fx-text-fill: gray;"/>
+
+    <Button fx:id="signupButton" mnemonicParsing="false" onAction="#handleSignup"
+            text="Créer le compte" prefWidth="150" />
+
+    <Button fx:id="backButton" mnemonicParsing="false" onAction="#handleBack"
+            text="Retour à la connexion" style="-fx-background-color: transparent;"/>
+
+    <Label fx:id="messageLabel" textFill="RED" wrapText="true" maxWidth="300"/>
+</VBox>
