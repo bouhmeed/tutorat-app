@@ -1,13 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
 
 <VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.tutorat.controllers.EnseignantDashboardController">
-    <padding><Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/></padding>
-    <Label text="Tableau de Bord - Enseignant" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-    <Button text="Demandes de Tutorat" onAction="#handleDemandes"/>
-    <Button text="Mes Séances" onAction="#handleSeances"/>
-    <Button text="Déconnexion" onAction="#handleDeconnexion"/>
+      fx:controller="com.tutorat.controllers.EnseignantDashboardController"
+      spacing="20" style="-fx-padding: 20;">
+
+    <Label text="Tableau de Bord - Enseignant" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="20">
+        <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #f5f5f5; -fx-border-radius: 5;">
+            <Label text="Actions de Validation" style="-fx-font-weight: bold;"/>
+            <Button text="Valider une demande" onAction="#handleValiderDemande" prefWidth="150"/>
+            <Button text="Rejeter une demande" onAction="#handleRejeterDemande" prefWidth="150"/>
+            <Button text="Actualiser" onAction="#handleActualiser" prefWidth="150"/>
+            <!-- Ajoutez ces boutons dans la VBox des actions -->
+            <Button text="Planifier Séance" onAction="#handlePlanifierSeance" prefWidth="150"/>
+            <Button text="Mes Séances" onAction="#handleMesSeances" prefWidth="150"/>
+        </VBox>
+
+        <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #fff0f5; -fx-border-radius: 5;" HBox.hgrow="ALWAYS">
+            <Label text="Statistiques" style="-fx-font-weight: bold;"/>
+            <Label fx:id="welcomeLabel" style="-fx-font-size: 14px;"/>
+            <Label fx:id="statsLabel" style="-fx-font-size: 12px;"/>
+        </VBox>
+    </HBox>
+
+    <VBox spacing="10">
+        <Label text="Demandes en Attente de Validation" style="-fx-font-weight: bold;"/>
+        <TextArea fx:id="demandesArea" prefRowCount="10" editable="false"
+                  style="-fx-font-family: monospace; -fx-font-size: 12px;"/>
+    </VBox>
+
+    <Button text="Déconnexion" onAction="#handleDeconnexion"
+            style="-fx-background-color: #ff4444; -fx-text-fill: white;"/>
 </VBox>

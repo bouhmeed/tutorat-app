@@ -94,6 +94,7 @@ public class LoginController {
         }
     }
 
+    // Dans LoginController.java - méthode redirectToDashboard()
     private void redirectToDashboard(Utilisateur utilisateur) {
         try {
             String fxmlFile = "";
@@ -121,15 +122,18 @@ public class LoginController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
             Parent root = loader.load();
 
-            // Passer l'utilisateur au controller
+            // Passer l'utilisateur au controller approprié
             Object controller = loader.getController();
             if (controller instanceof EtudiantDashboardController) {
                 ((EtudiantDashboardController) controller).setUtilisateur(utilisateur);
+            } else if (controller instanceof EnseignantDashboardController) {
+                ((EnseignantDashboardController) controller).setUtilisateur(utilisateur);
+            } else if (controller instanceof AdminDashboardController) {
+                ((AdminDashboardController) controller).setUtilisateur(utilisateur);
             }
-            // Ajouter les autres controllers plus tard
 
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            stage.setScene(new Scene(root, 800, 600));
+            stage.setScene(new Scene(root, 900, 700));
             stage.setTitle(title);
 
         } catch (Exception e) {
@@ -138,7 +142,6 @@ public class LoginController {
             createSimpleDashboard(utilisateur, "Tableau de bord - " + utilisateur.getRole());
         }
     }
-
     private void createSimpleDashboard(Utilisateur utilisateur, String title) {
         Stage stage = (Stage) loginButton.getScene().getWindow();
 
