@@ -26,6 +26,8 @@ public class Main extends Application {
         }
     }
 
+
+
     private void showManualInterface(Stage primaryStage) {
         // Votre interface manuelle ici
         javafx.scene.layout.VBox root = new javafx.scene.layout.VBox(20);

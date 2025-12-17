@@ -1,8 +1,10 @@
 package com.tutorat.controllers;
 
 import com.tutorat.models.Utilisateur;
+import com.tutorat.models.SeanceTutorat;  // <-- AJOUT
 import com.tutorat.services.AdminService;
 import com.tutorat.services.SalleService;
+import com.tutorat.services.SeanceService;  // <-- AJOUT
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -14,16 +16,281 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.sql.Date;
+import java.time.LocalDate;      // <-- AJOUT
+import java.time.LocalTime;      // <-- AJOUT
+import java.time.LocalDateTime;  // <-- AJOUT
 import java.util.List;
-
 public class AdminDashboardController {
 
     @FXML private Label welcomeLabel;
     @FXML private TextArea statsArea;
-
+    @FXML
+    private void handleGestionSeances() {
+        ouvrirGestionSeances();
+    }
     private Utilisateur utilisateur;
     private AdminService adminService = new AdminService();
 
+    private void ouvrirGestionSeances() {
+        Stage seancesStage = new Stage();
+        seancesStage.setTitle("Gestion des Séances de Tutorat");
+
+        VBox mainLayout = new VBox(10);
+        mainLayout.setPadding(new javafx.geometry.Insets(20));
+
+        Label titleLabel = new Label("Gestion des Séances de Tutorat");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+
+        // Tableau des séances
+        TableView<SeanceTutorat> table = new TableView<>();
+
+        System.out.println("=== CRÉATION DU TABLEVIEW ===");
+
+        // Colonne ID
+        TableColumn<SeanceTutorat, Integer> idCol = new TableColumn<>("ID");
+        idCol.setCellValueFactory(cellData -> {
+            Integer id = cellData.getValue().getId();
+            System.out.println("ID value: " + id);
+            return new javafx.beans.property.SimpleIntegerProperty(id).asObject();
+        });
+        idCol.setPrefWidth(50);
+
+        // Colonne Étudiant
+        TableColumn<SeanceTutorat, String> etudiantCol = new TableColumn<>("Étudiant");
+        etudiantCol.setCellValueFactory(cellData -> {
+            String nom = cellData.getValue().getEtudiantNom();
+            System.out.println("Étudiant nom: " + nom);
+            return new javafx.beans.property.SimpleStringProperty(nom != null ? nom : "N/A");
+        });
+        etudiantCol.setPrefWidth(150);
+
+        // Colonne Enseignant
+        TableColumn<SeanceTutorat, String> enseignantCol = new TableColumn<>("Enseignant");
+        enseignantCol.setCellValueFactory(cellData -> {
+            String nom = cellData.getValue().getEnseignantNom();
+            return new javafx.beans.property.SimpleStringProperty(nom != null ? nom : "N/A");
+        });
+        enseignantCol.setPrefWidth(150);
+
+        // Colonne Date
+        TableColumn<SeanceTutorat, String> dateCol = new TableColumn<>("Date");
+        dateCol.setCellValueFactory(cellData -> {
+            LocalDate date = cellData.getValue().getDate();
+            return new javafx.beans.property.SimpleStringProperty(
+                    date != null ? date.toString() : "N/A"
+            );
+        });
+        dateCol.setPrefWidth(100);
+
+        // Colonne Heure début
+        TableColumn<SeanceTutorat, String> heureDebutCol = new TableColumn<>("Heure début");
+        heureDebutCol.setCellValueFactory(cellData -> {
+            LocalTime heure = cellData.getValue().getHeureDebut();
+            return new javafx.beans.property.SimpleStringProperty(
+                    heure != null ? heure.toString() : "N/A"
+            );
+        });
+        heureDebutCol.setPrefWidth(100);
+
+        // Colonne Heure fin
+        TableColumn<SeanceTutorat, String> heureFinCol = new TableColumn<>("Heure fin");
+        heureFinCol.setCellValueFactory(cellData -> {
+            LocalTime heure = cellData.getValue().getHeureFin();
+            return new javafx.beans.property.SimpleStringProperty(
+                    heure != null ? heure.toString() : "N/A"
+            );
+        });
+        heureFinCol.setPrefWidth(100);
+
+        // Colonne Statut
+        TableColumn<SeanceTutorat, String> statutCol = new TableColumn<>("Statut");
+        statutCol.setCellValueFactory(cellData -> {
+            String statut = cellData.getValue().getStatut();
+            return new javafx.beans.property.SimpleStringProperty(statut != null ? statut : "N/A");
+        });
+        statutCol.setPrefWidth(100);
+
+        // Ajouter les colonnes au tableau
+        table.getColumns().addAll(idCol, etudiantCol, enseignantCol, dateCol,
+                heureDebutCol, heureFinCol, statutCol);
+
+        // Charger les données via SeanceService
+        SeanceService seanceService = new SeanceService();
+        System.out.println("=== CHARGEMENT DES DONNÉES ===");
+
+        List<SeanceTutorat> seances = seanceService.getToutesSeances();
+        System.out.println("Nombre de séances récupérées: " + seances.size());
+
+        // Afficher chaque séance pour debug
+        for (SeanceTutorat s : seances) {
+            System.out.println("Séance: ID=" + s.getId() +
+                    ", Étudiant=" + s.getEtudiantNom() +
+                    ", Enseignant=" + s.getEnseignantNom() +
+                    ", Date=" + s.getDate() +
+                    ", Statut=" + s.getStatut());
+        }
+
+        // Ajouter les données au TableView
+        table.getItems().addAll(seances);
+
+        // Vérifier le nombre d'items dans le TableView
+        System.out.println("Nombre d'items dans TableView: " + table.getItems().size());
+
+        // Boutons d'action
+        HBox buttonsBox = new HBox(10);
+        Button modifierBtn = new Button("Modifier date/heure");
+        Button actualiserBtn = new Button("Actualiser");
+        Button fermerBtn = new Button("Fermer");
+
+        modifierBtn.setOnAction(e -> {
+            SeanceTutorat selected = table.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                System.out.println("Séance sélectionnée pour modification: " + selected.getId());
+                ouvrirModificationSeance(selected, seanceService, table);
+            } else {
+                showAlert(Alert.AlertType.WARNING, "Aucune sélection",
+                        "Veuillez sélectionner une séance");
+            }
+        });
+
+        actualiserBtn.setOnAction(e -> {
+            System.out.println("Actualisation de la liste...");
+            table.getItems().clear();
+            List<SeanceTutorat> nouvellesSeances = seanceService.getToutesSeances();
+            System.out.println("Nouvelles séances récupérées: " + nouvellesSeances.size());
+            table.getItems().addAll(nouvellesSeances);
+            showAlert(Alert.AlertType.INFORMATION, "Actualisation", "Liste actualisée");
+
+            // Debug: vérifier l'affichage
+            System.out.println("Items après actualisation: " + table.getItems().size());
+            if (!table.getItems().isEmpty()) {
+                System.out.println("Première séance: " + table.getItems().get(0).getId());
+            }
+        });
+
+        fermerBtn.setOnAction(e -> {
+            System.out.println("Fermeture fenêtre séances");
+            seancesStage.close();
+        });
+
+        buttonsBox.getChildren().addAll(modifierBtn, actualiserBtn, fermerBtn);
+        mainLayout.getChildren().addAll(titleLabel, table, buttonsBox);
+
+        Scene scene = new Scene(mainLayout, 1000, 600);
+        seancesStage.setScene(scene);
+
+        // Événement pour debug quand la fenêtre s'ouvre
+        seancesStage.setOnShown(event -> {
+            System.out.println("=== FENÊTRE AFFICHÉE ===");
+            System.out.println("TableView visible: " + table.isVisible());
+            System.out.println("TableView items: " + table.getItems().size());
+            System.out.println("TableView columns: " + table.getColumns().size());
+        });
+
+        seancesStage.show();
+
+        System.out.println("=== FENÊTRE OUVERTE ===");
+    }
+
+    private void ouvrirModificationSeance(SeanceTutorat seance,
+                                          SeanceService seanceService,
+                                          TableView<SeanceTutorat> table) {
+        Stage modifStage = new Stage();
+        modifStage.setTitle("Modifier la Séance");
+
+        VBox layout = new VBox(10);
+        layout.setPadding(new javafx.geometry.Insets(20));
+
+        Label titleLabel = new Label("Modification de la Séance #" + seance.getId());
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        // Afficher les informations actuelles
+        Label infoLabel = new Label(String.format(
+                "Étudiant: %s | Enseignant: %s | Matière: %s",
+                seance.getEtudiantNom(), seance.getEnseignantNom(), seance.getMatiereNom()
+        ));
+
+        // Champs pour modifier date/heure
+        DatePicker datePicker = new DatePicker(seance.getDate());
+
+        Spinner<Integer> heureDebutSpinner = new Spinner<>(0, 23,
+                seance.getHeureDebut() != null ? seance.getHeureDebut().getHour() : 14);
+        Spinner<Integer> minuteDebutSpinner = new Spinner<>(0, 59,
+                seance.getHeureDebut() != null ? seance.getHeureDebut().getMinute() : 30);
+
+        Spinner<Integer> heureFinSpinner = new Spinner<>(0, 23,
+                seance.getHeureFin() != null ? seance.getHeureFin().getHour() : 16);
+        Spinner<Integer> minuteFinSpinner = new Spinner<>(0, 59,
+                seance.getHeureFin() != null ? seance.getHeureFin().getMinute() : 0);
+
+        HBox debutBox = new HBox(5,
+                new Label("Heure début:"), heureDebutSpinner, new Label("h"), minuteDebutSpinner);
+
+        HBox finBox = new HBox(5,
+                new Label("Heure fin:"), heureFinSpinner, new Label("h"), minuteFinSpinner);
+
+        // Boutons
+        Button sauvegarderBtn = new Button("Sauvegarder");
+        Button annulerBtn = new Button("Annuler");
+
+        sauvegarderBtn.setOnAction(e -> {
+            try {
+                // Créer les nouvelles LocalDateTime
+                LocalDate newDate = datePicker.getValue();
+                LocalTime newHeureDebut = LocalTime.of(
+                        heureDebutSpinner.getValue(),
+                        minuteDebutSpinner.getValue()
+                );
+                LocalTime newHeureFin = LocalTime.of(
+                        heureFinSpinner.getValue(),
+                        minuteFinSpinner.getValue()
+                );
+
+                LocalDateTime newDateHeureDebut = LocalDateTime.of(newDate, newHeureDebut);
+                LocalDateTime newDateHeureFin = LocalDateTime.of(newDate, newHeureFin);
+
+                // Appeler le service pour mettre à jour
+                boolean success = seanceService.modifierDateSeance(
+                        seance.getId(),
+                        newDateHeureDebut,
+                        newDateHeureFin
+                );
+
+                if (success) {
+                    showAlert(Alert.AlertType.INFORMATION, "Succès",
+                            "Séance modifiée avec succès");
+
+                    // Mettre à jour l'objet localement
+                    seance.setDateHeureDebut(newDateHeureDebut);
+                    seance.setDateHeureFin(newDateHeureFin);
+
+                    // Rafraîchir le tableau
+                    table.refresh();
+                    modifStage.close();
+                } else {
+                    showAlert(Alert.AlertType.ERROR, "Erreur",
+                            "Erreur lors de la modification");
+                }
+            } catch (Exception ex) {
+                showAlert(Alert.AlertType.ERROR, "Erreur",
+                        "Veuillez vérifier les dates/heures saisies");
+            }
+        });
+
+        annulerBtn.setOnAction(e -> modifStage.close());
+
+        HBox buttonsBox = new HBox(10, sauvegarderBtn, annulerBtn);
+
+        layout.getChildren().addAll(
+                titleLabel, infoLabel, new Separator(),
+                new Label("Date:"), datePicker,
+                debutBox, finBox, buttonsBox
+        );
+
+        Scene scene = new Scene(layout, 400, 350);
+        modifStage.setScene(scene);
+        modifStage.show();
+    }
     public void setUtilisateur(Utilisateur utilisateur) {
         this.utilisateur = utilisateur;
         updateInterface();

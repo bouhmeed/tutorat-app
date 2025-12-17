@@ -17,6 +17,7 @@
             <Button text="Nouvelle Demande" onAction="#handleNouvelleDemande" prefWidth="150"/>
             <Button text="Actualiser" onAction="#handleMesDemandes" prefWidth="150"/>
             <Button text="Mon Profil" onAction="#handleProfil" prefWidth="150"/>
+
         </VBox>
 
         <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #f0f8ff; -fx-border-radius: 5;" HBox.hgrow="ALWAYS">

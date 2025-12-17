@@ -20,6 +20,11 @@
             <!-- Ajoutez ces boutons dans la VBox des actions -->
             <Button text="Planifier Séance" onAction="#handlePlanifierSeance" prefWidth="150"/>
             <Button text="Mes Séances" onAction="#handleMesSeances" prefWidth="150"/>
+            <Button text="📅 Emploi étudiant"
+                    onAction="#handleVoirEmploiEtudiant"
+                    prefWidth="150"
+                    style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
         </VBox>
 
         <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #fff0f5; -fx-border-radius: 5;" HBox.hgrow="ALWAYS">
@@ -29,11 +34,58 @@
         </VBox>
     </HBox>
 
-    <VBox spacing="10">
-        <Label text="Demandes en Attente de Validation" style="-fx-font-weight: bold;"/>
-        <TextArea fx:id="demandesArea" prefRowCount="10" editable="false"
-                  style="-fx-font-family: monospace; -fx-font-size: 12px;"/>
+
+    <VBox spacing="10" VBox.vgrow="ALWAYS">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Gestion des Demandes" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+            <Button text="🔁 Actualiser" onAction="#handleActualiser" style="-fx-font-size: 11px;"/>
+        </HBox>
+
+        <TabPane fx:id="demandesTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <!-- Onglet 1: Demandes en attente -->
+            <Tab text="⏳ En Attente">
+                <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+                    <VBox fx:id="demandesEnAttenteContainer" spacing="10"
+                          style="-fx-padding: 10; -fx-background-color: #f9f9f9;"/>
+                </ScrollPane>
+            </Tab>
+            <!-- Dans le TabPane existant, ajoute: -->
+            <Tab text="📅 Calendrier">
+                <VBox spacing="10" style="-fx-padding: 10;">
+                    <!-- En-tête avec contrôles -->
+                    <HBox spacing="10" alignment="CENTER">
+                        <Button text="◀" onAction="#handleMoisPrecedent"/>
+                        <Label fx:id="moisLabel" style="-fx-font-weight: bold;"/>
+                        <Button text="▶" onAction="#handleMoisSuivant"/>
+                        <Button text="Aujourd'hui" onAction="#handleAujourdhui"/>
+                        <Button text="🔁" onAction="#handleActualiserCalendrier"/>
+                    </HBox>
+
+                    <!-- Grille du calendrier -->
+                    <GridPane fx:id="calendrierGrid"
+                              hgap="1" vgap="1"
+                              style="-fx-background-color: #f0f0f0;"/>
+                </VBox>
+            </Tab>
+            <!-- Onglet 2: Demandes traitées (historique) -->
+            <Tab text="📋 Traitées par moi">
+                <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+                    <VBox fx:id="demandesTraiteesContainer" spacing="10"
+                          style="-fx-padding: 10; -fx-background-color: #f9f9f9;"/>
+                </ScrollPane>
+            </Tab>
+
+            <!-- Onglet 3: Toutes les demandes (optionnel) -->
+            <Tab text="📊 Toutes">
+                <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+                    <VBox fx:id="toutesDemandesContainer" spacing="10"
+                          style="-fx-padding: 10; -fx-background-color: #f9f9f9;"/>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
     </VBox>
+    <!-- PAR cette nouvelle section: -->
+
 
     <Button text="Déconnexion" onAction="#handleDeconnexion"
             style="-fx-background-color: #ff4444; -fx-text-fill: white;"/>

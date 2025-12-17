@@ -18,6 +18,7 @@
             <Button text="Gestion des Salles" onAction="#handleGestionSalles" prefWidth="150"/>
             <Button text="Générer Rapports" onAction="#handleRapports" prefWidth="150"/>
             <Button text="Actualiser Stats" onAction="#handleActualiser" prefWidth="150"/>
+            <Button text="Gestion des Séances" onAction="#handleGestionSeances" prefWidth="150"/>
         </VBox>
 
         <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #f0fff0; -fx-border-radius: 5;" HBox.hgrow="ALWAYS">

@@ -12,11 +12,47 @@ public class DemandeTutorat {
     private String statut;
     private Date dateDemande;
     private String matiereNom;
+    private Integer enseignantPrefereId;
+    private String enseignantPrefereNom;
+
+    // Dans la classe DemandeTutorat, ajoute:
+    private Integer enseignantValidateurId;
+    private String enseignantValidateurNom;
 
     // Constructeurs
     public DemandeTutorat() {}
 
     // Getters et Setters
+    public Integer getEnseignantPrefereId() { return enseignantPrefereId; }
+    public void setEnseignantPrefereId(Integer enseignantPrefereId) {
+        this.enseignantPrefereId = enseignantPrefereId;
+    }
+
+    public String getEnseignantPrefereNom() { return enseignantPrefereNom; }
+    public void setEnseignantPrefereNom(String enseignantPrefereNom) {
+        this.enseignantPrefereNom = enseignantPrefereNom;
+    }
+
+
+
+    // Ajoute les getters et setters:
+    public Integer getEnseignantValidateurId() {
+        return enseignantValidateurId;
+    }
+
+    public void setEnseignantValidateurId(Integer enseignantValidateurId) {
+        this.enseignantValidateurId = enseignantValidateurId;
+    }
+
+    public String getEnseignantValidateurNom() {
+        return enseignantValidateurNom;
+    }
+
+    public void setEnseignantValidateurNom(String enseignantValidateurNom) {
+        this.enseignantValidateurNom = enseignantValidateurNom;
+    }
+
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 

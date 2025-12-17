@@ -9,9 +9,11 @@ import java.util.List;
 
 public class DemandeService {
 
+    // Modifier la méthode creerDemande pour inclure l'enseignant préféré
     public boolean creerDemande(DemandeTutorat demande) {
-        String sql = "INSERT INTO SYSTEM.demandes_tutorat (id, etudiant_id, matiere_id, sujet, description, statut) " +
-                "VALUES (SYSTEM.seq_demandes.NEXTVAL, ?, ?, ?, ?, 'EN_ATTENTE')";
+        String sql = "INSERT INTO SYSTEM.demandes_tutorat " +
+                "(id, etudiant_id, matiere_id, sujet, description, statut, enseignant_prefere_id) " +
+                "VALUES (SYSTEM.seq_demandes.NEXTVAL, ?, ?, ?, ?, 'EN_ATTENTE', ?)";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -20,6 +22,13 @@ public class DemandeService {
             stmt.setInt(2, demande.getMatiereId());
             stmt.setString(3, demande.getSujet());
             stmt.setString(4, demande.getDescription());
+
+            // Gérer l'enseignant préféré (peut être null)
+            if (demande.getEnseignantPrefereId() != null && demande.getEnseignantPrefereId() > 0) {
+                stmt.setInt(5, demande.getEnseignantPrefereId());
+            } else {
+                stmt.setNull(5, Types.INTEGER);
+            }
 
             return stmt.executeUpdate() > 0;
 

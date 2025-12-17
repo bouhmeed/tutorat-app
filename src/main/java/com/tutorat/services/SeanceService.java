@@ -41,6 +41,7 @@ public class SeanceService {
         }
     }
 
+    // Dans SeanceService.java, ajoute cette méthode:
     public List<SeanceTutorat> getSeancesParEnseignant(int enseignantId) {
         List<SeanceTutorat> seances = new ArrayList<>();
         String sql = "SELECT * FROM SYSTEM.vue_seances_completes " +
@@ -63,7 +64,80 @@ public class SeanceService {
         }
         return seances;
     }
+    public boolean modifierDateSeance(int seanceId, LocalDateTime nouvelleDateHeureDebut,
+                                      LocalDateTime nouvelleDateHeureFin) {
+        String sql = "UPDATE SYSTEM.seances_tutorat " +
+                "SET date_heure_debut = ?, date_heure_fin = ? " +
+                "WHERE id = ?";
 
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setTimestamp(1, Timestamp.valueOf(nouvelleDateHeureDebut));
+            stmt.setTimestamp(2, Timestamp.valueOf(nouvelleDateHeureFin));
+            stmt.setInt(3, seanceId);
+
+            return stmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Erreur modification date séance: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+    public List<SeanceTutorat> getToutesSeances() {
+        List<SeanceTutorat> seances = new ArrayList<>();
+
+        String sql = "SELECT id, demande_id, enseignant_id, salle_id, " +
+                "date_heure_debut, date_heure_fin, statut, notes " +
+                "FROM SYSTEM.seances_tutorat " +
+                "ORDER BY date_heure_debut DESC";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                SeanceTutorat seance = new SeanceTutorat();
+
+                // Champs de base
+                seance.setId(rs.getInt("id"));
+                seance.setDemandeId(rs.getInt("demande_id"));
+                seance.setEnseignantId(rs.getInt("enseignant_id"));
+                seance.setSalleId(rs.getInt("salle_id"));
+
+                // Dates
+                Timestamp tsDebut = rs.getTimestamp("date_heure_debut");
+                Timestamp tsFin = rs.getTimestamp("date_heure_fin");
+
+                if (tsDebut != null) {
+                    seance.setDateHeureDebut(tsDebut.toLocalDateTime());
+                }
+
+                if (tsFin != null) {
+                    seance.setDateHeureFin(tsFin.toLocalDateTime());
+                }
+
+                seance.setStatut(rs.getString("statut"));
+                seance.setNotes(rs.getString("notes"));
+
+                // IMPORTANT: Définir les champs d'affichage même avec des valeurs par défaut
+                seance.setEtudiantNom("Étudiant (demande #" + seance.getDemandeId() + ")");
+                seance.setEnseignantNom("Enseignant #" + seance.getEnseignantId());
+                seance.setMatiereNom("Matière");
+                seance.setSalleNom("Salle #" + seance.getSalleId());
+
+                seances.add(seance);
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Erreur récupération séances: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        System.out.println("getToutesSeances() a retourné " + seances.size() + " séances");
+        return seances;
+    }
     public List<SeanceTutorat> getSeancesParEtudiant(int etudiantId) {
         List<SeanceTutorat> seances = new ArrayList<>();
         String sql = "SELECT * FROM SYSTEM.vue_seances_completes " +

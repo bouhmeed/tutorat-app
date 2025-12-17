@@ -13,11 +13,13 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import com.tutorat.services.EnseignantService;
 
 import java.io.IOException;
 import java.util.List;
 
 public class EtudiantDashboardController {
+    private EnseignantService enseignantService = new EnseignantService();
 
     @FXML private Label welcomeLabel;
     @FXML private Label statsLabel;
@@ -51,6 +53,12 @@ public class EtudiantDashboardController {
                 for (DemandeTutorat demande : demandes) {
                     sb.append("📚 ").append(demande.getMatiereNom()).append("\n");
                     sb.append("📝 ").append(demande.getSujet()).append("\n");
+
+                    // Afficher l'enseignant préféré s'il existe
+                    if (demande.getEnseignantPrefereNom() != null && !demande.getEnseignantPrefereNom().isEmpty()) {
+                        sb.append("👨‍🏫 Enseignant préféré: ").append(demande.getEnseignantPrefereNom()).append("\n");
+                    }
+
                     sb.append("📅 ").append(demande.getDateDemande()).append(" - ");
                     sb.append("Statut: ").append(demande.getStatut()).append("\n");
                     sb.append("---\n");
@@ -61,7 +69,6 @@ public class EtudiantDashboardController {
             statsLabel.setText("Nombre de demandes: " + demandes.size());
         }
     }
-
     @FXML
     private void handleNouvelleDemande() {
         // Créer une fenêtre popup pour nouvelle demande
@@ -74,6 +81,47 @@ public class EtudiantDashboardController {
         Label titleLabel = new Label("Nouvelle Demande");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
+        // Combo pour la matière
+        ComboBox<String> matiereCombo = new ComboBox<>();
+        matiereCombo.getItems().addAll("Mathématiques", "Physique", "Informatique");
+        matiereCombo.setValue("Mathématiques");
+
+        // Combo pour l'enseignant
+        ComboBox<Utilisateur> enseignantCombo = new ComboBox<>();
+        enseignantCombo.setPromptText("Choisir un enseignant (optionnel)");
+
+        // Configurer l'affichage des enseignants dans le ComboBox
+        enseignantCombo.setCellFactory(param -> new ListCell<Utilisateur>() {
+            @Override
+            protected void updateItem(Utilisateur enseignant, boolean empty) {
+                super.updateItem(enseignant, empty);
+                if (empty || enseignant == null) {
+                    setText("Aucun enseignant préféré");
+                } else {
+                    setText(enseignant.getPrenom() + " " + enseignant.getNom() +
+                            " (" + enseignant.getEmail() + ")");
+                }
+            }
+        });
+
+        enseignantCombo.setButtonCell(new ListCell<Utilisateur>() {
+            @Override
+            protected void updateItem(Utilisateur enseignant, boolean empty) {
+                super.updateItem(enseignant, empty);
+                if (empty || enseignant == null) {
+                    setText("Aucun enseignant préféré");
+                } else {
+                    setText(enseignant.getPrenom() + " " + enseignant.getNom());
+                }
+            }
+        });
+
+        // Charger tous les enseignants
+        List<Utilisateur> enseignants = enseignantService.getAllEnseignants();
+        enseignantCombo.getItems().add(null); // Option "Aucun"
+        enseignantCombo.getItems().addAll(enseignants);
+
+        // Champs pour sujet et description
         TextField sujetField = new TextField();
         sujetField.setPromptText("Sujet de la demande");
 
@@ -81,10 +129,7 @@ public class EtudiantDashboardController {
         descriptionArea.setPromptText("Description détaillée");
         descriptionArea.setPrefRowCount(5);
 
-        ComboBox<String> matiereCombo = new ComboBox<>();
-        matiereCombo.getItems().addAll("Mathématiques", "Physique", "Informatique");
-        matiereCombo.setValue("Mathématiques");
-
+        // Boutons
         Button creerButton = new Button("Créer la demande");
         Button annulerButton = new Button("Annuler");
 
@@ -96,6 +141,15 @@ public class EtudiantDashboardController {
                 nouvelleDemande.setDescription(descriptionArea.getText());
                 nouvelleDemande.setMatiereId(matiereCombo.getSelectionModel().getSelectedIndex() + 1);
 
+                // Ajouter l'enseignant préféré s'il est sélectionné
+                Utilisateur enseignantSelectionne = enseignantCombo.getValue();
+                if (enseignantSelectionne != null) {
+                    nouvelleDemande.setEnseignantPrefereId(enseignantSelectionne.getId());
+                    nouvelleDemande.setEnseignantPrefereNom(
+                            enseignantSelectionne.getPrenom() + " " + enseignantSelectionne.getNom()
+                    );
+                }
+
                 boolean success = demandeService.creerDemande(nouvelleDemande);
                 if (success) {
                     showAlert(Alert.AlertType.INFORMATION, "Succès", "Demande créée avec succès !");
@@ -105,7 +159,7 @@ public class EtudiantDashboardController {
                     showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors de la création de la demande");
                 }
             } else {
-                showAlert(Alert.AlertType.WARNING, "Champs manquants", "Veuillez remplir tous les champs");
+                showAlert(Alert.AlertType.WARNING, "Champs manquants", "Veuillez remplir tous les champs obligatoires");
             }
         });
 
@@ -113,11 +167,17 @@ public class EtudiantDashboardController {
 
         HBox buttonsBox = new HBox(10, creerButton, annulerButton);
 
-        layout.getChildren().addAll(titleLabel, new Label("Matière:"), matiereCombo,
+        // Ajouter tous les éléments au layout
+        layout.getChildren().addAll(
+                titleLabel,
+                new Label("Matière:"), matiereCombo,
+                new Label("Enseignant préféré (optionnel):"), enseignantCombo,
                 new Label("Sujet:"), sujetField,
-                new Label("Description:"), descriptionArea, buttonsBox);
+                new Label("Description:"), descriptionArea,
+                buttonsBox
+        );
 
-        Scene scene = new Scene(layout, 400, 400);
+        Scene scene = new Scene(layout, 500, 450);
         popupStage.setScene(scene);
         popupStage.show();
     }
