@@ -1,0 +1,154 @@
+-- Table des séances de tutorat
+CREATE TABLE seances_tutorat (
+    id NUMBER PRIMARY KEY,
+    demande_id NUMBER NOT NULL,
+    enseignant_id NUMBER NOT NULL,
+    salle_id NUMBER,
+    date_heure_debut TIMESTAMP NOT NULL,
+    date_heure_fin TIMESTAMP NOT NULL,
+    statut VARCHAR2(20) DEFAULT 'PLANIFIEE' 
+        CHECK (statut IN ('PLANIFIEE', 'EN_COURS', 'TERMINEE', 'ANNULEE', 'REPORTEE')),
+    notes CLOB,
+    date_creation TIMESTAMP DEFAULT SYSTIMESTAMP
+);
+
+
+-- Séquence pour les IDs
+CREATE SEQUENCE seq_seances_tutorat START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- Contraintes de clés étrangères
+ALTER TABLE seances_tutorat 
+ADD CONSTRAINT fk_seance_demande 
+FOREIGN KEY (demande_id) REFERENCES demandes_tutorat(id);
+
+ALTER TABLE seances_tutorat 
+ADD CONSTRAINT fk_seance_enseignant 
+FOREIGN KEY (enseignant_id) REFERENCES utilisateurs(id);
+
+ALTER TABLE seances_tutorat 
+ADD CONSTRAINT fk_seance_salle 
+FOREIGN KEY (salle_id) REFERENCES salles(id);
+
+-- Index pour les performances
+CREATE INDEX idx_seances_date ON seances_tutorat(date_heure_debut);
+
+
+
+
+CREATE INDEX idx_seances_statut ON seances_tutorat(statut);
+CREATE INDEX idx_seances_enseignant ON seances_tutorat(enseignant_id);
+
+-- Vue pour les séances avec toutes les informations
+CREATE OR REPLACE VIEW vue_seances_completes AS
+SELECT 
+    s.id,
+    s.demande_id,
+    s.enseignant_id,
+    s.salle_id,
+    s.date_heure_debut,
+    s.date_heure_fin,
+    s.statut,
+    s.notes,
+    d.etudiant_id,
+    d.matiere_id,
+    u_enseignant.nom as enseignant_nom,
+    u_enseignant.prenom as enseignant_prenom,
+    u_etudiant.nom as etudiant_nom,
+    u_etudiant.prenom as etudiant_prenom,
+    m.nom as matiere_nom,
+    sal.nom as salle_nom
+FROM seances_tutorat s
+JOIN demandes_tutorat d ON s.demande_id = d.id
+JOIN utilisateurs u_enseignant ON s.enseignant_id = u_enseignant.id
+JOIN utilisateurs u_etudiant ON d.etudiant_id = u_etudiant.id
+JOIN matieres m ON d.matiere_id = m.id
+LEFT JOIN salles sal ON s.salle_id = sal.id;
+
+-- Table des utilisateurs
+CREATE TABLE utilisateurs (
+    id NUMBER PRIMARY KEY,
+    email VARCHAR2(100) UNIQUE NOT NULL,
+    mot_de_passe VARCHAR2(255) NOT NULL,
+    role VARCHAR2(20) CHECK (role IN ('ADMIN', 'ENSEIGNANT', 'ETUDIANT')) NOT NULL,
+    nom VARCHAR2(50) NOT NULL,
+    prenom VARCHAR2(50) NOT NULL,
+    telephone VARCHAR2(15),
+    date_creation DATE DEFAULT SYSDATE
+);
+
+-- Table des matières
+CREATE TABLE matieres (
+    id NUMBER PRIMARY KEY,
+    nom VARCHAR2(100) NOT NULL,
+    description VARCHAR2(255),
+    responsable_id NUMBER
+);
+
+-- Table des demandes de tutorat
+CREATE TABLE demandes_tutorat (
+    id NUMBER PRIMARY KEY,
+    etudiant_id NUMBER NOT NULL,
+    matiere_id NUMBER NOT NULL,
+    sujet VARCHAR2(200) NOT NULL,
+    description CLOB,
+    statut VARCHAR2(20) DEFAULT 'EN_ATTENTE' 
+        CHECK (statut IN ('EN_ATTENTE', 'VALIDEE', 'CONFIRMEE', 'ANNULEE', 'REJETEE')),
+    date_demande DATE DEFAULT SYSDATE,
+    preferences_horaires VARCHAR2(100),
+    urgence VARCHAR2(20) DEFAULT 'NORMAL'
+);
+
+
+-- Table des disponibilités des enseignants
+CREATE TABLE disponibilites (
+    id NUMBER PRIMARY KEY,
+    enseignant_id NUMBER NOT NULL,
+    jour_semaine VARCHAR2(10),
+    heure_debut VARCHAR2(5),
+    heure_fin VARCHAR2(5),
+    est_disponible NUMBER(1) DEFAULT 1
+);
+
+-- Table des salles
+CREATE TABLE salles (
+    id NUMBER PRIMARY KEY,
+    nom VARCHAR2(50) NOT NULL,
+    capacite NUMBER,
+    equipements VARCHAR2(255),
+    est_disponible NUMBER(1) DEFAULT 1
+);
+
+-- Séquences pour les IDs auto-incrémentés
+CREATE SEQUENCE seq_utilisateurs START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE seq_matieres START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE seq_demandes START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE seq_seances START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE seq_disponibilites START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE seq_salles START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- Contraintes de clés étrangères
+ALTER TABLE matieres 
+ADD CONSTRAINT fk_matiere_responsable 
+FOREIGN KEY (responsable_id) REFERENCES utilisateurs(id);
+
+ALTER TABLE demandes_tutorat 
+ADD CONSTRAINT fk_demande_etudiant 
+FOREIGN KEY (etudiant_id) REFERENCES utilisateurs(id);
+
+ALTER TABLE demandes_tutorat 
+ADD CONSTRAINT fk_demande_matiere 
+FOREIGN KEY (matiere_id) REFERENCES matieres(id);
+
+ALTER TABLE seances_tutorat 
+ADD CONSTRAINT fk_seance_demande 
+FOREIGN KEY (demande_id) REFERENCES demandes_tutorat(id);
+
+ALTER TABLE seances_tutorat 
+ADD CONSTRAINT fk_seance_enseignant 
+FOREIGN KEY (enseignant_id) REFERENCES utilisateurs(id);
+
+ALTER TABLE disponibilites 
+ADD CONSTRAINT fk_dispo_enseignant 
+FOREIGN KEY (enseignant_id) REFERENCES utilisateurs(id);
+
+
